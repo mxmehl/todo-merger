@@ -52,7 +52,7 @@ Changelog = "https://github.com/mxmehl/todo-merger/blob/main/CHANGELOG.md"
 todo-merger = "todo_merger.__init__:main"
 
 [dependency-groups]
-dev = ["pytest>=8", "ruff>=0.15.10", "ty>=0.0.29"]
+dev = ["pytest>=9", "ruff>=0.15.10", "ty>=0.0.29"]
 
 [tool.uv]
 default-groups = "all"
