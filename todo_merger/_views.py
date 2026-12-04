@@ -57,8 +57,18 @@ def get_issues_and_stats(
     return issues, stats, new_issues, degraded
 
 
-def set_ranking(issue: str, rank: str) -> None:
-    """Set new ranking of individual issue inside of the issues configuration file."""
+def find_issue(issues: list[IssueItem], key: str) -> list[IssueItem]:
+    """Find issues by exact uid, or else by (non-empty) ref."""
+    by_uid = [i for i in issues if i.uid == key]
+    return by_uid or [i for i in issues if i.ref and i.ref == key]
+
+
+def set_ranking(issue: str, rank: str, *, toggle: bool = True) -> None:
+    """Set new ranking of individual issue inside of the issues configuration file.
+
+    With toggle=True (web UI), setting the current rank again resets it. With toggle=False (CLI),
+    the call is idempotent and "normal" removes the stored rank.
+    """
     rank_int = ISSUE_RANKING_TABLE.get(rank, ISSUE_RANKING_TABLE["normal"])
     config: dict[str, dict[str, int | bool]] = read_issues_config()
 
@@ -71,7 +81,9 @@ def set_ranking(issue: str, rank: str) -> None:
         config[issue] = {}
 
     # Check if new ranking is the same as old -> reset to default
-    if issue in config and config.get(issue, {}).get("rank") == rank_int:
+    if (toggle and config[issue].get("rank") == rank_int) or (
+        not toggle and rank_int == ISSUE_RANKING_TABLE["normal"]
+    ):
         logging.info("Resetting ranking for issue '%s'", issue)
         config[issue].pop("rank", None)
     # Setting new ranking value

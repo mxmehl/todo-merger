@@ -52,7 +52,7 @@ Changelog = "https://github.com/mxmehl/todo-merger/blob/main/CHANGELOG.md"
 todo-merger = "todo_merger.__init__:main"
 
 [dependency-groups]
-dev = ["ruff>=0.15.10", "ty>=0.0.29"]
+dev = ["pytest>=9", "ruff>=0.15.10", "ty>=0.0.29"]
 
 [tool.uv]
 default-groups = "all"
@@ -75,7 +75,7 @@ ignore = ["T", "FBT", "LOG015", "COM812", "ERA001", "S310", "D205", "D212", "PTH
     "CPY",
 ]
 [tool.ruff.lint.extend-per-file-ignores]
-"tests/*" = ["S101", "PLR", "PT011", "ANN001"]
+"tests/*" = ["S101", "PLR", "PT011", "ANN001", "D", "INP001"]
 [tool.ruff.lint.pydocstyle]
 convention = "google"
 
