@@ -136,6 +136,14 @@ parser_create.add_argument(
     help="Add a label to the issue (can be repeated)",
 )
 
+# rank subcommand
+parser_rank = subparsers.add_parser(
+    "rank",
+    help="Set the rank of a task (works offline from the cache, run 'list' to refresh it)",
+)
+parser_rank.add_argument("issue", help="uid or ref (e.g. owner/repo#12) of the task")
+parser_rank.add_argument("rank", choices=["pin", "high", "normal", "low"], help="New rank")
+
 
 def configure_logger(args: argparse.Namespace) -> logging.Logger:
     """Set logging options."""
@@ -444,13 +452,33 @@ def cli_create_issue(config_file: str, title: str, rank: str | None, labels: lis
     print(web_url)
 
 
+def cli_set_rank(config_file: str, key: str, rank: str) -> None:
+    """Set the rank of a cached task, identified by uid or ref."""
+    from ._cache import read_all_instances_cache  # noqa: PLC0415
+    from ._views import find_issue, set_ranking  # noqa: PLC0415
+
+    app = create_app(config_file=config_file, skip_sass=True, skip_logins=True)
+    with app.app_context():
+        matches = find_issue(read_all_instances_cache(), key)
+        if not matches:
+            sys.exit(
+                f"No task found for '{key}' in the cache. Run 'todo-merger list' to refresh it."
+            )
+        if len(matches) > 1:
+            found = "\n".join(f"  {i.uid}  {i.title}" for i in matches)
+            sys.exit(f"'{key}' is ambiguous, use one of these uids instead:\n{found}")
+        set_ranking(matches[0].uid, rank, toggle=False)
+
+    print(f"{matches[0].uid}: {matches[0].title} -> {rank}")
+
+
 def run_server(config_file: str, port: int) -> None:
     """Run the Flask server."""
     app = create_app(config_file=config_file)
     app.run(port=port)
 
 
-def main() -> None:
+def main() -> None:  # noqa: C901
     """Main entry point for running the app."""
     args = parser.parse_args()
 
@@ -485,6 +513,11 @@ def main() -> None:
             rank=args.rank,
             labels=args.label,
         )
+        sys.exit()
+
+    # Set rank
+    if args.command == "rank":
+        cli_set_rank(config_file=args.config_file, key=args.issue, rank=args.rank)
         sys.exit()
 
     # Web interface

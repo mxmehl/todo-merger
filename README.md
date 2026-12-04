@@ -85,6 +85,7 @@ todo-merger [global options] <command> [command options]
 | `list --plain` | Verbose human-readable output |
 | `list --cache` | Use cached data without fetching from APIs |
 | `labels` | List available labels from the private tasks repo |
+| `rank ISSUE {pin,high,normal,low}` | Set the rank of a task by uid or ref (e.g. `owner/repo#12`). Works offline from the cache, run `list` first to refresh it |
 | `create TITLE` | Create a new issue in the private tasks repo |
 | `create TITLE --rank pin` | Create and immediately rank the issue |
 | `create TITLE --label bug` | Create with a label (repeatable) |

@@ -49,6 +49,7 @@ No test suite yet. After changes, verify with `ruff check` and a `--help` invoca
 todo-merger web [--port PORT] [-d] [stop]   # web interface
 todo-merger list [--plain|--table] [--cache]
 todo-merger labels
+todo-merger rank ISSUE {pin,high,normal,low}   # uid or ref, offline from cache
 todo-merger create TITLE [--rank RANK] [--label LABEL]...
 ```
 
