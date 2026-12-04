@@ -111,7 +111,13 @@
       <span title="Updated at {{ issue.updated_at }}"><i class="fa-regular fa-clock"></i> {{ issue.updated_at_display }}</span>
       {%- endif %}
       {%- if issue.web_url and display_cfg.show_web_url %}
-      <span title="Open"><a href="{{ issue.web_url }}" target="_blank" title="Open in browser"><i class="fa-solid fa-arrow-up-right-from-square"></i></a></span>
+      <span title="Open"><a href="{{ issue.web_url }}" target="_blank" title="Open in browser" class="open-issue"><i class="fa-solid fa-arrow-up-right-from-square"></i></a></span>
+      {%- endif %}
+      {%- if issue.uid in private_uids %}
+      <form method="post" action="/close" class="close-issue" onsubmit="return confirm('Close this task?')">
+        <input type="hidden" name="issue" value="{{ issue.uid }}">
+        <button type="submit" title="Close task" aria-label="Close task"><i class="fa-regular fa-circle-check"></i></button>
+      </form>
       {%- endif %}
     </div>
   </div>

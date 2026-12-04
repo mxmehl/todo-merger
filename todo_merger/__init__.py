@@ -22,6 +22,7 @@ from ._auth import try_service_login
 from ._config import default_config_file_path, get_app_config
 from ._gitea import Gitea
 from ._msplanner import MSPlannerFile
+from ._types import IssueItem
 
 daemon: types.ModuleType | None = None
 try:
@@ -149,6 +150,19 @@ parser_rank = subparsers.add_parser(
 )
 parser_rank.add_argument("issue", help="uid or ref (e.g. owner/repo#12) of the task")
 parser_rank.add_argument("rank", choices=["pin", "high", "normal", "low"], help="New rank")
+
+# close subcommand
+parser_close = subparsers.add_parser(
+    "close",
+    help="Close a task of the private tasks repository (uid or ref, looked up in the cache)",
+)
+parser_close.add_argument("issue", help="uid or ref (e.g. owner/repo#12) of the task")
+parser_close.add_argument(
+    "--no-refresh",
+    action="store_true",
+    help="Do not refresh the local cache after closing (faster, but the task stays in "
+    "'list --cache' until 'list' has been run)",
+)
 
 
 def configure_logger(args: argparse.Namespace) -> logging.Logger:
@@ -299,6 +313,9 @@ def create_app(config_file: str, *, skip_sass: bool = False, skip_logins: bool =
         try:
             _svc_type, _login, _creds = app.config["services"][
                 app.config["private_tasks_repo"]["service"]
+            ]
+            app.config["private_tasks_repo"]["instance"] = app.config["private_tasks_repo"][
+                "service"
             ]
             app.config["private_tasks_repo"]["service"] = _svc_type
             app.config["private_tasks_repo"]["login"] = _login
@@ -464,24 +481,53 @@ def cli_create_issue(
     print(web_url)
 
 
+def _find_unique_issue(issues: list[IssueItem], key: str) -> IssueItem:
+    """Return the single issue matching uid/ref `key`, or exit with a helpful error."""
+    from ._views import find_issue  # noqa: PLC0415
+
+    matches = find_issue(issues, key)
+    if not matches:
+        sys.exit(f"No task found for '{key}' in the cache. Run 'todo-merger list' to refresh it.")
+    if len(matches) > 1:
+        found = "\n".join(f"  {i.uid}  {i.title}" for i in matches)
+        sys.exit(f"'{key}' is ambiguous, use one of these uids instead:\n{found}")
+    return matches[0]
+
+
 def cli_set_rank(config_file: str, key: str, rank: str) -> None:
     """Set the rank of a cached task, identified by uid or ref."""
     from ._cache import read_all_instances_cache  # noqa: PLC0415
-    from ._views import find_issue, set_ranking  # noqa: PLC0415
+    from ._views import set_ranking  # noqa: PLC0415
 
     app = create_app(config_file=config_file, skip_sass=True, skip_logins=True)
     with app.app_context():
-        matches = find_issue(read_all_instances_cache(), key)
-        if not matches:
-            sys.exit(
-                f"No task found for '{key}' in the cache. Run 'todo-merger list' to refresh it."
-            )
-        if len(matches) > 1:
-            found = "\n".join(f"  {i.uid}  {i.title}" for i in matches)
-            sys.exit(f"'{key}' is ambiguous, use one of these uids instead:\n{found}")
-        set_ranking(matches[0].uid, rank, toggle=False)
+        issue = _find_unique_issue(read_all_instances_cache(), key)
+        set_ranking(issue.uid, rank, toggle=False)
 
-    print(f"{matches[0].uid}: {matches[0].title} -> {rank}")
+    print(f"{issue.uid}: {issue.title} -> {rank}")
+
+
+def cli_close_issue(config_file: str, key: str, *, refresh: bool = True) -> None:
+    """Close a task of the private tasks repository, identified by uid or ref."""
+    from ._cache import read_all_instances_cache  # noqa: PLC0415
+    from ._issues import get_all_issues  # noqa: PLC0415
+    from ._views import private_tasks_repo_close_issue  # noqa: PLC0415
+
+    app = create_app(config_file=config_file, skip_sass=True)
+    with app.app_context():
+        if app.config.get("private_tasks_repo") is None:
+            sys.exit("No 'private-tasks-repo' configured. Cannot close issues.")
+        issue = _find_unique_issue(read_all_instances_cache(), key)
+        try:
+            private_tasks_repo_close_issue(issue)
+        except ValueError as exc:
+            sys.exit(str(exc))
+
+        # Refresh the cache so the closed issue disappears from `list --cache` and the web UI
+        if refresh:
+            get_all_issues()
+
+    print(f"{issue.uid}: {issue.title} closed")
 
 
 def run_server(config_file: str, port: int) -> None:
@@ -531,6 +577,11 @@ def main() -> None:  # noqa: C901
     # Set rank
     if args.command == "rank":
         cli_set_rank(config_file=args.config_file, key=args.issue, rank=args.rank)
+        sys.exit()
+
+    # Close issue
+    if args.command == "close":
+        cli_close_issue(config_file=args.config_file, key=args.issue, refresh=not args.no_refresh)
         sys.exit()
 
     # Web interface

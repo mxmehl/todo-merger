@@ -108,3 +108,33 @@ def private_tasks_repo_create_gitea_issue(
     instance_id = generate_instance_id(gitea.url)
     uid = f"gitea-{instance_id}-{result['id']}"
     return result["html_url"], uid
+
+
+def private_tasks_repo_close_gitlab_issue(gitlab: Gitlab, number: int) -> None:
+    """Close an issue in the private tasks repository (GitLab), by per-project number."""
+    private_tasks_repo = current_app.config["private_tasks_repo"]["repo"]
+
+    issue = gitlab.projects.get(private_tasks_repo).issues.get(number)
+    issue.state_event = "close"
+    issue.save()
+
+    logging.debug("Closed issue %s#%s", private_tasks_repo, number)
+
+
+def private_tasks_repo_close_github_issue(github: Github, number: int) -> None:
+    """Close an issue in the private tasks repository (GitHub), by issue number."""
+    private_tasks_repo = current_app.config["private_tasks_repo"]["repo"]
+
+    github.get_repo(private_tasks_repo).get_issue(number).edit(state="closed")
+
+    logging.debug("Closed issue %s#%s", private_tasks_repo, number)
+
+
+def private_tasks_repo_close_gitea_issue(gitea: Gitea, number: int) -> None:
+    """Close an issue in the private tasks repository (Gitea), by issue number."""
+    private_tasks_repo = current_app.config["private_tasks_repo"]["repo"]
+    owner, repo = private_tasks_repo.split("/", 1)
+
+    gitea.close_issue(owner, repo, number)
+
+    logging.debug("Closed issue %s#%s", private_tasks_repo, number)

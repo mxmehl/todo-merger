@@ -80,6 +80,32 @@
     span {
       margin-right: 10px;
     }
+
+    // Open and close icons: inherit the normal text colour (not var(--pico-color), which Pico
+    // redefines to the primary colour on links and buttons), coloured only on hover
+    a.open-issue {
+      color: inherit;
+
+      &:hover {
+        color: var(--pico-primary);
+      }
+    }
+
+    form.close-issue {
+      display: inline;
+      margin: 0;
+
+      // Reset Pico's button styling so it looks like the open icon
+      button {
+        all: unset;
+        cursor: pointer;
+        color: inherit;
+
+        &:hover {
+          color: red;
+        }
+      }
+    }
   }
 
   // Mechanism to show new issues, and mark them as seen

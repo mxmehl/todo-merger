@@ -51,6 +51,12 @@ class Gitea:
         resp.raise_for_status()
         return resp.json()
 
+    def _patch(self, path: str, json: dict | None = None) -> dict:
+        """PATCH request."""
+        resp = self._client.request("PATCH", path, json=json)
+        resp.raise_for_status()
+        return resp.json()
+
     def search_issues(
         self, *, assigned: bool = False, review_requested: bool = False, state: str = "open"
     ) -> list[dict]:
@@ -65,6 +71,10 @@ class Gitea:
     def get_repo_labels(self, owner: str, repo: str) -> list[dict]:
         """Get all labels for a repository."""
         return self._get_all(f"/repos/{owner}/{repo}/labels")
+
+    def close_issue(self, owner: str, repo: str, index: int) -> dict:
+        """Close an issue in a repository."""
+        return self._patch(f"/repos/{owner}/{repo}/issues/{index}", json={"state": "closed"})
 
     def create_issue(
         self, owner: str, repo: str, *, title: str, labels: list[int], assignee: str

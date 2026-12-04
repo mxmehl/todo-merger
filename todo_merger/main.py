@@ -2,13 +2,17 @@
 
 import traceback
 from datetime import UTC, datetime
+from urllib.parse import urlparse
 
-from flask import Blueprint, current_app, flash, redirect, render_template, request
+from flask import Blueprint, abort, current_app, flash, redirect, render_template, request
 from werkzeug.wrappers import Response
 
-from ._cache import add_to_seen_issues, get_cache_status
+from ._cache import add_to_seen_issues, get_cache_status, read_all_instances_cache
 from ._views import (
+    find_issue,
     get_issues_and_stats,
+    is_private_task,
+    private_tasks_repo_close_issue,
     private_tasks_repo_create_issue,
     private_tasks_repo_get_labels,
     refresh_issues_cache,
@@ -52,6 +56,10 @@ def index() -> str:
 
     # Find out if private tasks repo is configured
     private_private_tasks_repo_configured = current_app.config.get("private_tasks_repo", None)
+    # Only issues of the private tasks repo can be closed from the UI
+    private_uids = {
+        i.uid for i in issues if is_private_task(i, private_private_tasks_repo_configured)
+    }
 
     return render_template(
         "index.html",
@@ -59,6 +67,7 @@ def index() -> str:
         stats=stats,
         new_issues=new_issues,
         private_private_tasks_repo_configured=private_private_tasks_repo_configured,
+        private_uids=private_uids,
         display_cfg=current_app.config["display"],
         issue_filter=issue_filter,
     )
@@ -106,6 +115,33 @@ def mark_as_seen() -> Response:
     issues = request.args.get("issues", "").split(",")
 
     add_to_seen_issues(new_unseen_issues=issues)
+
+    return redirect("/")
+
+
+@main.route("/close", methods=["POST"])
+def close() -> Response:
+    """Close an issue of the private tasks repository."""
+    # Closing changes the remote, so reject cross-site requests (the app has no auth/CSRF token)
+    origin = request.headers.get("Origin") or request.headers.get("Referer", "")
+    if urlparse(origin).netloc != request.host:
+        abort(403)
+
+    uid = request.form.get("issue", "")
+    matches = find_issue(read_all_instances_cache(), uid)
+    if len(matches) != 1:
+        flash(f"Task '{uid}' not found. Try reloading all issues.", "error")
+        return redirect("/")
+
+    try:
+        private_tasks_repo_close_issue(matches[0])
+    except Exception as ex:  # noqa: BLE001
+        flash(f"Could not close '{matches[0].title}': {type(ex).__name__}: {ex}", "error")
+        return redirect("/")
+
+    flash(f"Closed task '{matches[0].title}'", "success")
+    # Break the cache so the closed issue disappears
+    refresh_issues_cache()
 
     return redirect("/")
 

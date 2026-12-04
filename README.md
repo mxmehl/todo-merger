@@ -14,7 +14,7 @@ Get a unified overview of all issues and tasks assigned to you across multiple p
 - **Personal prioritisation** — pin, promote, or deprioritise any issue without touching the upstream tracker; rankings are stored locally
 - **Todo list** — mark individual issues as personal todos and filter the view to show only those
 - **New issue highlighting** — issues you haven't seen before are highlighted until you dismiss them
-- **Private task creation** — create new issues directly in a configured private repository (GitHub, GitLab, or Gitea) from within the dashboard
+- **Private task creation** — create new issues directly in a configured private repository (GitHub, GitLab, or Gitea) from within the dashboard, and close them again with a click (or via `todo-merger close`)
 - **Configurable display** — toggle which metadata columns are shown (labels, milestones, epics, assignees, due dates, refs, …)
 - **Daemon mode** — run as a background process with `todo-merger web -d` / `todo-merger web stop`
 - **CLI** — quickly list all open tasks as JSON, a compact table, or verbose human-readable output; create new issues and list available labels from the private tasks repo
@@ -90,6 +90,8 @@ todo-merger [global options] <command> [command options]
 | `create TITLE --rank pin` | Create and immediately rank the issue |
 | `create TITLE --label bug` | Create with a label (repeatable) |
 | `create TITLE --no-refresh` | Skip the cache refresh after creating (faster; the new task is then not rankable via `rank` until `list` has run) |
+| `close ISSUE` | Close a task of the private tasks repo by uid or ref, then refresh the cache. Only works for tasks in the private tasks repo |
+| `close ISSUE --no-refresh` | Skip the cache refresh after closing (faster; the task stays in `list --cache` until `list` has run) |
 
 
 ## Configuration
