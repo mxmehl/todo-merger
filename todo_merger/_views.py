@@ -20,6 +20,9 @@ from ._issues import (
     get_issues_stats,
 )
 from ._private_tasks import (
+    private_tasks_repo_close_gitea_issue,
+    private_tasks_repo_close_github_issue,
+    private_tasks_repo_close_gitlab_issue,
     private_tasks_repo_create_gitea_issue,
     private_tasks_repo_create_github_issue,
     private_tasks_repo_create_gitlab_issue,
@@ -158,3 +161,32 @@ def private_tasks_repo_create_issue(title: str, labels: list[str]) -> tuple[str,
         return private_tasks_repo_create_gitea_issue(gitea=login, title=title, labels=labels)
 
     return private_tasks_repo_create_github_issue(github=login, title=title, labels=labels)
+
+
+def is_private_task(issue: IssueItem, repo_cfg: dict | None) -> bool:
+    """Whether the issue is a (non-PR) issue of the configured private tasks repo."""
+    if not repo_cfg or issue.pull or not issue.ref:
+        return False
+    # The trailing "#" prevents matching repos whose name merely starts with the private repo's
+    return issue.instance == repo_cfg.get("instance") and issue.ref.lower().startswith(
+        f"{repo_cfg['repo'].lower()}#"
+    )
+
+
+def private_tasks_repo_close_issue(issue: IssueItem) -> None:
+    """Close an issue of the private tasks repository. Raises ValueError if it is not one."""
+    cfg = current_app.config["private_tasks_repo"]
+    if not is_private_task(issue, cfg):
+        msg = f"'{issue.uid}' is not a task of the private tasks repository"
+        raise ValueError(msg)
+
+    # Per-repo issue number, as opposed to the global id used in the uid
+    number = int(issue.ref.rsplit("#", 1)[1])
+    service, login = cfg["service"], cfg["login"]
+
+    if service == "gitlab":
+        private_tasks_repo_close_gitlab_issue(gitlab=login, number=number)
+    elif service == "gitea":
+        private_tasks_repo_close_gitea_issue(gitea=login, number=number)
+    else:
+        private_tasks_repo_close_github_issue(github=login, number=number)

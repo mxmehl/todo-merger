@@ -14,7 +14,7 @@ No test suite yet. After changes, verify with `ruff check` and a `--help` invoca
 
 ## Architecture
 
-- **`__init__.py`** — entry point, argparse setup, Flask app factory (`create_app`), all CLI command functions (`cli_list_issues`, `cli_create_issue`, `cli_list_labels`, `cli_set_rank`), `main()`
+- **`__init__.py`** — entry point, argparse setup, Flask app factory (`create_app`), all CLI command functions (`cli_list_issues`, `cli_create_issue`, `cli_list_labels`, `cli_set_rank`, `cli_close_issue`), `main()`
 - **`main.py`** — Flask blueprint with web routes (`/`, `/new`, `/ranking`, `/todolist`, etc.)
 - **`_views.py`** — business logic shared between web routes and CLI (e.g. `get_issues_and_stats`, `private_tasks_repo_create_issue`)
 - **`_types.py`** — `IssueItem` and `IssuesStats` dataclasses; single source of truth for issue fields
@@ -51,6 +51,7 @@ todo-merger list [--plain|--table] [--cache]
 todo-merger labels
 todo-merger rank ISSUE {pin,high,normal,low}   # uid or ref, offline from cache (refreshed by list/create)
 todo-merger create TITLE [--rank RANK] [--label LABEL]... [--no-refresh]
+todo-merger close ISSUE [--no-refresh]   # uid or ref; private tasks repo only, refreshes cache
 ```
 
 Global flags (`-c`, `-v`, `-vv`, `-vvv`, `--version`) precede the subcommand.
