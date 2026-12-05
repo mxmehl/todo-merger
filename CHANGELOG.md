@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.2.1](https://github.com/mxmehl/todo-merger/compare/v2.2.0...v2.2.1) (2026-12-05)
+
+
+### ⚙️ Chores
+
+* **deps:** update astral-sh/setup-uv action to v10.4.1 ([#250](https://github.com/mxmehl/todo-merger/issues/250)) ([cd30cbf](https://github.com/mxmehl/todo-merger/commit/cd30cbff04adf5277d917d1ea095e1c31966faa1))
+
 ## [2.2.0](https://github.com/mxmehl/todo-merger/compare/v2.1.5...v2.2.0) (2026-12-04)
 
 
