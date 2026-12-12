@@ -1,5 +1,15 @@
 # Changelog
 
+## [2.2.1](https://github.com/mxmehl/todo-merger/compare/v2.2.0...v2.2.1) (2026-12-12)
+
+
+### ⚙️ Chores
+
+* **deps:** lock file maintenance ([#253](https://github.com/mxmehl/todo-merger/issues/253)) ([9bd324b](https://github.com/mxmehl/todo-merger/commit/9bd324bfd563a81faa268576cecbe40b55e893c9))
+* **deps:** update astral-sh/setup-uv action to v10.4.1 ([#250](https://github.com/mxmehl/todo-merger/issues/250)) ([cd30cbf](https://github.com/mxmehl/todo-merger/commit/cd30cbff04adf5277d917d1ea095e1c31966faa1))
+* **deps:** update astral-sh/setup-uv action to v10.4.2 ([#252](https://github.com/mxmehl/todo-merger/issues/252)) ([6d3196d](https://github.com/mxmehl/todo-merger/commit/6d3196dbdf497e9e9a7c4ce87c41a486f2e0704e))
+* **deps:** update googleapis/release-please-action action to v5.0.1 ([#254](https://github.com/mxmehl/todo-merger/issues/254)) ([a1e786b](https://github.com/mxmehl/todo-merger/commit/a1e786ba2ccf082924d16339c030072fb9c02e4c))
+
 ## [2.2.0](https://github.com/mxmehl/todo-merger/compare/v2.1.5...v2.2.0) (2026-12-04)
 
 
